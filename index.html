@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Dustbin Telemetry Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div>
+        <h1>Smart Dustbin Live Dashboard</h1>
+        <p class="topic">Topic: <code>smartdustbin/regis_bin_2026/telemetry</code></p>
+      </div>
+      <div class="status-group">
+        <span id="mqttStatus" class="badge badge-warn">Connecting...</span>
+        <span id="updateRate" class="badge badge-neutral">Interval: -- ms</span>
+      </div>
+    </header>
+
+    <!-- Primary Metrics: PPM / Gas %, Distance, Bin Status & Buzzer, Both LEDs -->
+    <section class="grid-4">
+      <div class="card">
+        <div class="card-label">Gas (PPM &amp; %)</div>
+        <div class="card-value"><span id="gasPercentValue">--</span> <small>%</small></div>
+        <div class="card-sub">
+          PPM: <strong id="ppmValue">--</strong> ppm | Status: <strong id="gasStatus">--</strong>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Ultrasonic Distance</div>
+        <div class="card-value"><span id="distanceValue">--</span> <small>cm</small></div>
+        <div class="card-sub">
+          Fill Level: <strong id="fillPercent">--</strong>%
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Bin Status &amp; Buzzer</div>
+        <div class="card-value"><span id="binStatus">--</span></div>
+        <div class="card-sub">
+          Buzzer: <strong id="buzzerState">--</strong>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">LED States</div>
+        <div class="led-row">
+          <div class="led-item">
+            <span id="redLedDot" class="led-dot"></span>
+            <div>
+              <div class="led-name">Red LED</div>
+              <strong id="redLedState">OFF</strong>
+            </div>
+          </div>
+          <div class="led-item">
+            <span id="greenLedDot" class="led-dot"></span>
+            <div>
+              <div class="led-name">Green LED</div>
+              <strong id="greenLedState">OFF</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- All Additional Telemetry Values -->
+    <section class="card section-gap">
+      <h2>All Display &amp; Actuator Values</h2>
+      <div class="kv-grid">
+        <div class="kv"><span class="k">Gas Level (%)</span><span class="v" id="kvGasPercent">--%</span></div>
+        <div class="kv"><span class="k">Raw Gas (PPM)</span><span class="v" id="kvGasPPM">-- ppm</span></div>
+        <div class="kv"><span class="k">Moisture</span><span class="v" id="kvMoisture">--%</span></div>
+        <div class="kv"><span class="k">Waste Type</span><span class="v" id="kvWasteType">--</span></div>
+        <div class="kv"><span class="k">Lid Status</span><span class="v" id="kvLidStatus">--</span></div>
+        <div class="kv"><span class="k">Lid Servo</span><span class="v" id="kvLidServo">--</span></div>
+        <div class="kv"><span class="k">Lid Angle</span><span class="v" id="kvLidAngle">--°</span></div>
+        <div class="kv"><span class="k">Sort Servo</span><span class="v" id="kvSortServo">--</span></div>
+        <div class="kv"><span class="k">Sort Angle</span><span class="v" id="kvSortAngle">--°</span></div>
+        <div class="kv"><span class="k">Last Packet</span><span class="v" id="kvLastSeen">--</span></div>
+      </div>
+    </section>
+
+    <!-- Live Variation Stream -->
+    <section class="card section-gap">
+      <div class="log-header">
+        <h2>Live Variation Stream (Recent Updates)</h2>
+        <button id="clearLogBtn" type="button" class="btn">Clear</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Red LED</th>
+              <th>Gas Status</th>
+              <th>Gas %</th>
+              <th>PPM</th>
+              <th>Distance (cm)</th>
+              <th>Bin Status</th>
+              <th>Buzzer</th>
+              <th>Green LED</th>
+              <th>Moisture</th>
+              <th>Waste</th>
+              <th>Lid</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
